@@ -7030,6 +7030,9 @@ def ttest_rel(a, b, axis=0, nan_policy='propagate', alternative="two-sided"):
     TtestResult(statistic=-5.879467544540889, pvalue=7.540777129099917e-09, df=499)
 
     """
+    xp = array_namespace(a, b)
+    # promote before subtracting: `a - b` wraps around for unsigned integers
+    a, b = xp_promote(a, b, force_floating=True, xp=xp)
     return ttest_1samp(a - b, popmean=0., axis=axis, alternative=alternative,
                        _no_deco=True)
 

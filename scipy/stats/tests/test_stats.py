@@ -5411,6 +5411,16 @@ class TestTTestRel:
         assert result.statistic.shape == (5, 0)
         assert result.pvalue.shape == (5, 0)
 
+    @pytest.mark.parametrize("dtype", ['uint8', 'uint64'])
+    def test_ttest_rel_unsigned_int(self, dtype, xp):
+        # `a - b` used to be computed in the unsigned dtype and wrap around
+        a = xp.asarray([1, 5, 3, 8, 2], dtype=getattr(xp, dtype))
+        b = xp.asarray([3, 2, 4, 6, 7], dtype=getattr(xp, dtype))
+        res = stats.ttest_rel(a, b)
+        # same as for float64 input
+        xp_assert_close(res.statistic, xp.asarray(-0.41803980857497053))
+        xp_assert_close(res.pvalue, xp.asarray(0.6973848372768225))
+
     @skip_xp_backends("jax.numpy", reason="needs stdtrit; lazy->can't use root finder")
     @pytest.mark.parametrize("alternative", ['two-sided', 'less', 'greater'])
     def test_ttest_rel_ci_1d(self, alternative, xp):
